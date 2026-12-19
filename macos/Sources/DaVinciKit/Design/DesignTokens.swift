@@ -19,12 +19,12 @@ public enum DesignTokens {
     /// surface in dark and darker one in light.
     public enum Surface {
         /// The window behind the pane cards and the gap between them. In dark
-        /// the system's under-page background is the measured tone of the
-        /// behind-window material, stepped toward black by `Tone.darkSurfaceBlend`
-        /// so the whole app reads deeper; in light the selected-content grey is
-        /// lifted toward the system paper by `windowLightLift`, a darker base
-        /// the cards sit on. Both are semantic colours, so Increase Contrast
-        /// and the appearance apply without a fixed value.
+        /// the system's under-page background is stepped toward black by
+        /// `Tone.darkGapBlend`, so the gap sits just above the unfocused paper;
+        /// in light the selected-content grey is lifted toward the system paper
+        /// by `windowLightLift`, so the gap sits clearly below the panes. Both
+        /// are semantic colours, so Increase Contrast and the appearance apply
+        /// without a fixed value.
         public static var window: NSColor {
             NSColor(name: nil) { appearance in
                 var result = NSColor.windowBackgroundColor
@@ -32,15 +32,15 @@ public enum DesignTokens {
                     let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
                     if dark {
                         let base = NSColor.underPageBackgroundColor
-                        result = base.blended(withFraction: Tone.darkSurfaceBlend, of: .black) ?? base
+                        result = base.blended(withFraction: Tone.darkGapBlend, of: .black) ?? base
                     } else if let selected = NSColor(cgColor: NSColor.unemphasizedSelectedContentBackgroundColor.cgColor)?
                         .usingColorSpace(.sRGB),
                         let paper = NSColor(cgColor: NSColor.textBackgroundColor.cgColor)?
                             .usingColorSpace(.sRGB) {
                         // The raw system window background moves by 15 levels
                         // between macOS 26 and 27. The selected-content grey
-                        // lifted toward the system paper stays in the measured
-                        // 229–235 band on both.
+                        // lifted toward the system paper lands in the measured
+                        // 242–244 band on both.
                         result = selected.blended(withFraction: windowLightLift, of: paper) ?? selected
                     }
                 }
@@ -48,9 +48,13 @@ public enum DesignTokens {
             }
         }
         /// The share of the system paper mixed into the selected-content grey
-        /// for the light gap: 32 % lifts the gap 10 % of the way from the
-        /// selected grey toward the system paper.
-        private static let windowLightLift: CGFloat = 0.32
+        /// for the light gap: 66 % lands the gap at the measured 243 against
+        /// the white pane paper.
+        private static let windowLightLift: CGFloat = 0.66
+        /// The alpha of the behind-window material over the window's
+        /// `Surface.window` base, so the gap takes the token tone while a
+        /// little of the system material's wallpaper tint stays visible.
+        public static let windowBaseAlpha: CGFloat = 0.15
         /// A pane's paper when it is not focused, and the base of Paper. It is
         /// the system paper in light and `Tone.panePaper`, the system paper
         /// stepped toward black by `Tone.darkSurfaceBlend`, in dark, so the
@@ -65,10 +69,11 @@ public enum DesignTokens {
         public static var overlay: NSColor { Tone.darkened(.windowBackgroundColor) }
         /// The pane paper's alpha inside the glass card. The behind-window
         /// material supplies the rim-free surface and the backdrop shift; this
-        /// tint keeps the paper and text legible. 0.90 is the measured value
-        /// that keeps the default text at 7:1 over the darkest and the
-        /// brightest test backdrop; the measurement is in `docs/design.md`.
-        public static let paneGlassTint: CGFloat = 0.90
+        /// tint keeps the paper and text legible. 0.80 is 10 % more translucent
+        /// than the previous 0.90 and still keeps the default text above 7:1
+        /// over the darkest and the brightest test backdrop; the measurement
+        /// is in `docs/design.md`.
+        public static let paneGlassTint: CGFloat = 0.80
     }
 
     /// Glass is the functional layer. On macOS 26 and later a comfortable
@@ -91,12 +96,12 @@ public enum DesignTokens {
         public static var sidebarMaterial: NSVisualEffectView.Material { .sidebar }
 
         /// The paper tint alpha of the system glass card on macOS 26 and
-        /// later. Dark key-window clear glass with the paper tint at this alpha
-        /// measures 30 (unfocused) and 28 (focused) against the 40 window base,
-        /// 75% and 70%, inside the target's 66–76%. Light non-key regular glass
-        /// measures 220 against the 246 base. Measured in `docs/design.md` and
-        /// D80.
-        public static let paneTintAlpha: CGFloat = 0.58
+        /// later. Clear glass with this tint carries the paper in both
+        /// appearances: the live dark composite measures 34 unfocused and 32
+        /// focused against the 36 gap, and light measures 252 unfocused and
+        /// 255 focused against the 244 gap. Measured in `docs/design.md` and
+        /// D82.
+        public static let paneTintAlpha: CGFloat = 0.49
         /// How much the focused card's system glass tint moves the alpha. Both
         /// styles darken as the tint alpha rises, so the focused step adds this
         /// to render the focused card 1–2 levels darker. Measured in
@@ -406,20 +411,19 @@ public enum DesignTokens {
 
     public enum Focus {
         /// The veil over an unfocused pane. In light it lands the unfocused
-        /// paper 6–8 levels below the white focused paper; in dark the veil
-        /// keeps `veilDarkShare` of it so the unfocused paper stays about
-        /// 10 % deeper than the previous build and the dim amount still
-        /// moves it.
-        public static let inactiveDim: CGFloat = 0.35
+        /// paper 3–4 levels below the white focused paper; in dark the veil
+        /// keeps `veilDarkShare` of it so the unfocused paper stays just
+        /// above the focused shade and the dim amount still moves it.
+        public static let inactiveDim: CGFloat = 0.30
         /// The share of the dim veil dark keeps. The focused paper's own
         /// shade marks focus in dark, so the veil there is only the quiet
         /// lift toward the window base.
         public static let veilDarkShare: CGFloat = 0.20
-        /// How far the focused paper moves toward black in dark. Measured on
-        /// the fallback glass path with `veilDarkShare`: 13 % lands 3 sRGB
-        /// levels deeper than the unfocused paper, and the Paper path is at
-        /// least as strong with Increase Contrast.
-        public static let shadeDark: CGFloat = 0.13
+        /// How far the focused paper moves toward black in dark. 2 % keeps the
+        /// focused paper strictly deeper than the pane paper; with the glass
+        /// tint step the live composite lands 1–2 levels deeper than the
+        /// unfocused paper.
+        public static let shadeDark: CGFloat = 0.02
         /// Light focus is carried by the veil over the unfocused panes; the
         /// focused pane stays the clean, bright paper, so it is never shaded.
         /// Kept as a zero token so the two appearances read side by side.

@@ -717,6 +717,7 @@ extension WorkspaceChrome {
             structuralDuration: tokens.Motion.structural.duration,
             cardCloseScale: tokens.Motion.cardCloseScale,
             focusVeil: tokens.Focus.veil,
+            windowBaseAlpha: tokens.Surface.windowBaseAlpha,
             panePaper: tokens.Surface.pane,
             focusedPaper: tokens.Surface.paneFocused,
             paneTintAlpha: tokens.Surface.paneGlassTint,

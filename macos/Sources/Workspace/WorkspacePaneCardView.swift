@@ -38,6 +38,8 @@ public struct WorkspaceChrome: @unchecked Sendable {
     public var cardCloseScale: CGFloat
     /// The unfocused-pane veil colour: the window base tone.
     public var focusVeil: NSColor
+    /// The behind-window window-base material's alpha over `Surface.window`.
+    public var windowBaseAlpha: CGFloat
     /// A pane's paper. The focused pane uses the same paper; focus is the
     /// veil over the others.
     public var panePaper: NSColor
@@ -91,6 +93,7 @@ public struct WorkspaceChrome: @unchecked Sendable {
         structuralDuration: TimeInterval,
         cardCloseScale: CGFloat,
         focusVeil: NSColor,
+        windowBaseAlpha: CGFloat,
         panePaper: NSColor,
         focusedPaper: NSColor,
         paneTintAlpha: CGFloat,
@@ -124,6 +127,7 @@ public struct WorkspaceChrome: @unchecked Sendable {
         self.structuralDuration = structuralDuration
         self.cardCloseScale = cardCloseScale
         self.focusVeil = focusVeil
+        self.windowBaseAlpha = windowBaseAlpha
         self.panePaper = panePaper
         self.focusedPaper = focusedPaper
         self.paneTintAlpha = paneTintAlpha
@@ -161,10 +165,11 @@ public struct WorkspaceChrome: @unchecked Sendable {
         structuralDuration: 0.24,
         cardCloseScale: 0.94,
         focusVeil: fallbackWindowTone,
+        windowBaseAlpha: 0.15,
         panePaper: fallbackPanePaper,
         focusedPaper: fallbackFocusedPaper,
         paneTintAlpha: 0.80,
-        paneGlassTintAlpha: 0.5,
+        paneGlassTintAlpha: 0.45,
         paneGlassFocusTintStep: 0.04,
         makePaneSurface: { _, radius, _ in
             let fallback = NSVisualEffectView()
@@ -287,9 +292,9 @@ public struct WorkspaceChrome: @unchecked Sendable {
         setCornerRadius?(radius)
     }
 
-    /// Resolves the system glass style for the appearance: clear in dark so
-    /// the paper tint reads darker than the base, regular in light so the
-    /// near-white tint still reads slightly darker than the light base.
+    /// Keeps the system glass clear in both appearances; the paper tint and
+    /// the focus veil carry the tone, and clear glass adds no halo over the
+    /// gap or the rounded corners.
     public func updateDarkGlassStyle(_ isDark: Bool) {
         setDarkGlassStyle?(isDark)
     }
@@ -1473,7 +1478,7 @@ private final class HeaderButton: NSButton {
             applyFill(.clear)
             return
         }
-        contentTintColor = isHovering || isPressed ? .labelColor : .tertiaryLabelColor
+        contentTintColor = isHovering || isPressed ? .labelColor : .secondaryLabelColor
         let fraction: CGFloat
         if isPressed {
             fraction = WorkspaceMotion.increaseContrast

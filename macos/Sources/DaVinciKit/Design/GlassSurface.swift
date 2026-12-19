@@ -60,9 +60,8 @@ public enum GlassSurface {
             let glass = NSGlassEffectView()
             glass.cornerRadius = cornerRadius
             glass.tintColor = tint
-            // The card resolves the style per appearance: clear in dark so
-            // the tint reads darker than the base, regular in light so the
-            // near-white paper still reads slightly darker than the base.
+            // Clear in both appearances: the paper tint carries the tone and
+            // regular glass's light halo would cover the gap and corner.
             glass.style = .clear
             glass.contentView = content
             pin(content, to: glass)
@@ -74,8 +73,8 @@ public enum GlassSurface {
                 isSystemGlass: true,
                 updateTint: { [weak glass] color in glass?.tintColor = color },
                 updateCornerRadius: { [weak glass] radius in glass?.cornerRadius = radius },
-                updateDarkGlassStyle: { [weak glass] dark in
-                    glass?.style = dark ? .clear : .regular
+                updateDarkGlassStyle: { [weak glass] _ in
+                    glass?.style = .clear
                 }
             )
         }

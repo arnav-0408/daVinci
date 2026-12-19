@@ -176,9 +176,14 @@ public enum Tone {
     public static let minimumTextContrast: Double = 4.5
 
     /// The dark appearance's one further step toward black for the pane paper
-    /// and the window base: both move 15 % toward black, so the whole app
-    /// reads deeper while the light appearance stays untouched.
+    /// and the terminal paper. The window base has its own step,
+    /// `darkGapBlend`, so the gap can sit just above this paper.
     public static let darkSurfaceBlend: CGFloat = 0.15
+
+    /// The dark appearance's step toward black for the gap and window base.
+    /// At 12 % the gap sits 1–2 levels above the unfocused paper without
+    /// moving the paper itself.
+    public static let darkGapBlend: CGFloat = 0.12
 
     /// The pane paper both the chrome and the terminal use. It is the system
     /// text background in light, and that paper stepped toward black by
