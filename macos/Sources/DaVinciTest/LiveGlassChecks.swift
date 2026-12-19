@@ -320,8 +320,8 @@ enum LiveGlassChecks {
             window.contentView = nil
             window.close()
         }
-        guard window.isKeyWindow else {
-            return .skipped("the window could not become key (no active GUI session)")
+        guard NSApp.isActive, NSRunningApplication.current.isActive, window.isKeyWindow else {
+            return .skipped("the app could not become active and key (no active GUI session)")
         }
 
         guard let image = captureOwnWindow(CGWindowID(window.windowNumber)) else {
