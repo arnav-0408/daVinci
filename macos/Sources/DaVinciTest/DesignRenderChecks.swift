@@ -1877,9 +1877,8 @@ enum DesignRenderChecks {
         if #available(macOS 26.0, *) {
             let glassCard = card(id: 95)
             if let glass = glassCard.paneSurfaceViewForChecks as? NSGlassEffectView {
-                let wantStyle: NSGlassEffectView.Style = appearance == .dark ? .clear : .regular
-                if glass.style != wantStyle {
-                    problems.append("the system glass style is not \(appearance == .dark ? "clear" : "regular")")
+                if glass.style != .clear {
+                    problems.append("the system glass style is not clear")
                 }
                 if abs(glass.cornerRadius - DesignTokens.Radius.pane) > 0.5 {
                     problems.append("the glass radius is \(glass.cornerRadius), want \(DesignTokens.Radius.pane)")
@@ -1904,7 +1903,7 @@ enum DesignRenderChecks {
                 if let layer = glassCard.layer, drawsGradientLayer(layer) {
                     problems.append("the system glass card has a gradient layer")
                 }
-                notes.append("system glass \(appearance == .dark ? "clear" : "regular"), focused alpha \(String(format: "%.2f", tint.alpha))")
+                notes.append("system glass clear, focused alpha \(String(format: "%.2f", tint.alpha))")
             } else {
                 problems.append("a comfortable glass card on macOS 26+ is not NSGlassEffectView")
             }
@@ -2783,12 +2782,12 @@ enum DesignRenderChecks {
         }
         for (index, button) in buttons.enumerated() {
             let lifted = hovered || (pressed && index == 0)
-            let expected = lifted ? DesignTokens.Text.primary : DesignTokens.Text.tertiary
+            let expected = lifted ? DesignTokens.Text.primary : DesignTokens.Text.secondary
             if button.contentTintColor != expected {
                 problems.append(
                     lifted
                         ? "a lifted control is not in the primary text colour"
-                        : "a control does not rest in the tertiary text colour"
+                        : "a control does not rest in the secondary text colour"
                 )
             }
             let fraction: CGFloat?
@@ -3822,9 +3821,9 @@ enum DesignRenderChecks {
         return problems
     }
 
-    /// Focus tone is a 3 % step in both appearances, mirrored: in dark the
-    /// focused fill is 2–3 levels deeper than the unfocused one, and in light
-    /// it is 6–8 levels brighter (the unfocused pane is greyer). In dark the
+    /// Focus tone is a small step in both appearances, mirrored: in dark the
+    /// focused fill is 1–2 levels deeper than the unfocused one, and in light
+    /// it is 3–4 levels brighter (the unfocused pane is greyer). In dark the
     /// focused title ink is also at least 10 levels brighter. The unfocused
     /// veil uses the window base, never black.
     static func focusToneProblems(
@@ -3837,9 +3836,9 @@ enum DesignRenderChecks {
         let unfocusedFill = fillLuminance(unfocused)
         let lift = (unfocusedFill - focusedFill).rounded()
         if appearance == .dark {
-            if !(2...3).contains(lift) {
+            if !(1...2).contains(lift) {
                 problems.append(
-                    String(format: "fill focused %.1f, unfocused %.1f, step %.1f (want 2–3 deeper focused)", focusedFill, unfocusedFill, lift)
+                    String(format: "fill focused %.1f, unfocused %.1f, step %.1f (want 1–2 deeper focused)", focusedFill, unfocusedFill, lift)
                 )
             }
             let focusedInk = titleInkLuminance(focused)
@@ -3849,9 +3848,9 @@ enum DesignRenderChecks {
                     String(format: "title ink focused %.1f, unfocused %.1f", focusedInk, unfocusedInk)
                 )
             }
-        } else if !(-8 ... -6).contains(lift) {
+        } else if !(-4 ... -3).contains(lift) {
             problems.append(
-                String(format: "fill focused %.1f, unfocused %.1f, step %.1f (want 6–8 brighter focused)", focusedFill, unfocusedFill, -lift)
+                String(format: "fill focused %.1f, unfocused %.1f, step %.1f (want 3–4 brighter focused)", focusedFill, unfocusedFill, -lift)
             )
         }
         return problems
@@ -4087,18 +4086,18 @@ enum DesignRenderChecks {
         let focusedPaper = resolved(DesignTokens.Surface.paneFocused)
         print("tone \(appearance.name): gap \(window.hex) \(window.luminance), pane \(pane.hex) \(pane.luminance), focused \(focusedPaper.hex) \(focusedPaper.luminance)")
         if appearance == .dark {
-            // 15 % deeper than the system tones: the gap lands near 34 and
-            // the pane near 25 on both macOS 26 and 27.
-            if !(31...36).contains(window.luminance) {
-                problems.append(String(format: "the gap is %.1f, want 31–36", window.luminance))
+            // The gap steps 12 % toward black from the system base, landing
+            // near 35–36; the pane keeps its 15 % step near 25.
+            if !(34...36).contains(window.luminance) {
+                problems.append(String(format: "the gap is %.1f, want 34–36", window.luminance))
             }
             // The pane is the system text background stepped 15 % toward black.
             if !(23...27).contains(pane.luminance) {
                 problems.append(String(format: "the pane is %.1f, want 23–27", pane.luminance))
             }
         } else {
-            if !(229...235).contains(window.luminance) {
-                problems.append(String(format: "the gap is %.1f, want 229–235", window.luminance))
+            if !(241...245).contains(window.luminance) {
+                problems.append(String(format: "the gap is %.1f, want 241–245", window.luminance))
             }
             if !(245...255).contains(pane.luminance) {
                 problems.append(String(format: "the pane is %.1f, want 245–255", pane.luminance))

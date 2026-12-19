@@ -131,7 +131,7 @@ enum PaneHeaderChecks {
             "header: a split action clears a hover the pointer left",
             commands == [.splitRight]
                 && sameColor(card.headerControlLayerFill(0), .clear)
-                && button.contentTintColor == .tertiaryLabelColor
+                && button.contentTintColor == .secondaryLabelColor
         )
 
         card.setHeaderHoveredForCheck(true)

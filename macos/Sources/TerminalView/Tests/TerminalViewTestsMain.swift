@@ -1104,6 +1104,13 @@ struct TerminalViewTestsMain {
             "the dark paper matches the shared pane paper",
             near(midnight.background, resolve(Tone.panePaper, .darkAqua))
         )
+        let darkSystemBase = resolve(.underPageBackgroundColor, .darkAqua)
+        let darkGapRed = darkSystemBase.red * (1 - Tone.darkGapBlend)
+        reporter.check(
+            "the dark gap blend sits between the system base and the pane paper",
+            darkGapRed < darkSystemBase.red && darkGapRed > midnight.background.red,
+            "\(darkGapRed) between \(midnight.background.red) and \(darkSystemBase.red)"
+        )
         let systemLight = resolve(.textBackgroundColor, .aqua)
         reporter.check(
             "light paper does not move",

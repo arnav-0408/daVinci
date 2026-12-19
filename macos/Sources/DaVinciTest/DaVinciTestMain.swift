@@ -9,6 +9,13 @@ import Foundation
 struct DaVinciTestMain {
     @MainActor
     static func main() async {
+        if CommandLine.arguments.contains("--live-glass-worker") {
+            exit(Int32(LiveGlassChecks.runWorker(arguments: CommandLine.arguments)))
+        }
+        if CommandLine.arguments.contains("--live-glass") {
+            exit(Int32(LiveGlassChecks.run(arguments: CommandLine.arguments)))
+        }
+
         // AppKit needs the shared application before menus and windows exist.
         _ = NSApplication.shared
 
@@ -41,7 +48,8 @@ struct DaVinciTestMain {
 
         // `--design` renders the chrome offscreen and checks its pixels only.
         if CommandLine.arguments.contains("--design") {
-            let failures = DesignRenderChecks.run(arguments: CommandLine.arguments)
+            var failures = DesignRenderChecks.run(arguments: CommandLine.arguments)
+            failures += LiveGlassChecks.run(arguments: CommandLine.arguments)
             print(failures == 0 ? "all design render checks passed" : "\(failures) design render check(s) failed")
             exit(failures == 0 ? 0 : 1)
         }

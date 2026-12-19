@@ -1153,8 +1153,8 @@ struct WorkspaceTestsMain {
                 && buttons[3].toolTip == "Close (⌥⌘W)"
         )
         reporter.check(
-            "pane header: controls rest in the tertiary text colour",
-            buttons.allSatisfy { $0.contentTintColor == .tertiaryLabelColor }
+            "pane header: controls rest in the secondary text colour",
+            buttons.allSatisfy { $0.contentTintColor == .secondaryLabelColor }
         )
         focused.setHeaderHoveredForCheck(true)
         reporter.check(
@@ -1177,7 +1177,7 @@ struct WorkspaceTestsMain {
         focused.setHeaderHoveredForCheck(false)
         reporter.check(
             "pane header: leaving hover restores the resting tint",
-            buttons.allSatisfy { $0.contentTintColor == .tertiaryLabelColor }
+            buttons.allSatisfy { $0.contentTintColor == .secondaryLabelColor }
         )
         reporter.check(
             "pane header: a resting control has no fill",
@@ -1804,11 +1804,12 @@ struct WorkspaceTestsMain {
                 && finalA.width < oldA.width
         )
         reporter.check(
-            "motion: the new card grows out of the shared edge",
+            "motion: the new card grows from a hair smaller and fades in",
             motionB.fadesIn
-                && motionB.from.width == 0
-                && approx(Double(motionB.from.minX), Double(finalB.minX), 0.5)
-                && approx(Double(motionB.from.height), Double(finalB.height), 0.5)
+                && motionB.from.width < finalB.width
+                && motionB.from.height < finalB.height
+                && approx(Double(motionB.from.midX), Double(finalB.midX), 0.5)
+                && approx(Double(motionB.from.midY), Double(finalB.midY), 0.5)
                 && approx(Double(motionB.to.width), Double(finalB.width), 0.5)
         )
         reporter.check(
@@ -1910,26 +1911,16 @@ struct WorkspaceTestsMain {
         }
         let openB = closingCard.convert(closingCard.bounds, to: closeView)
         try? closeView.closePane(b)
-        guard let closeMotion = closeView.structuralMotionForCheck(b) else {
-            reporter.check("motion: close records the closing card", false)
-            return
-        }
         reporter.check(
-            "motion: the closing card contracts toward its centre",
-            closeMotion.to.width < openB.width
-                && closeMotion.to.height < openB.height
-                && closeView.subviews.contains { $0 === closingCard }
+            "motion: the closing card leaves at once without a motion record",
+            closeView.structuralMotionForCheck(b) == nil
+                && !closeView.subviews.contains { $0 === closingCard }
         )
         reporter.check(
             "motion: the sibling expands into the space",
             closeView.structuralMotionForCheck(a).map { motion in
-                motion.to.width > motion.from.width
+                motion.to.width > motion.from.width && motion.to.width > openB.width
             } ?? false
-        )
-        RunLoop.main.run(until: Date().addingTimeInterval(1.0))
-        reporter.check(
-            "motion: the closing card leaves after its animation",
-            !closeView.subviews.contains { $0 === closingCard }
         )
     }
 
