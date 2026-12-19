@@ -72,5 +72,8 @@ jobs:
           restore-keys: |
             zig-${{ runner.os }}-${{ runner.arch }}-${{ env.ZIG_VERSION }}-
 
+      - name: Workspace standalone tests
+        run: sh macos/Sources/Workspace/run-tests.sh
+
       - name: Check
         run: scripts/check
