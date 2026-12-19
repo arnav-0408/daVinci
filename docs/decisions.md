@@ -1875,3 +1875,81 @@ amount leaves the dim setting live while letting the darker paper render about
 **Revisit** if the owner finds the 3-level dark step too strong or too weak,
 or if the light veil should become a separate unfocused-paper token instead of
 the dim amount default.
+
+## D82 — Light glass panes separate like dark; softer focus step; darker gap
+
+**Accepted.** The owner asked for light-mode panes to separate and show focus
+like dark mode mirrored, for the grey corner wedges to go, and for the dark
+tones to move in step (issue #655, #656): focused pane 1–2 levels darker than
+unfocused, gap 1–2 levels above unfocused instead of greyish, header control
+glyphs darker, and the glass tint 10 % more translucent. This refines D80 and
+D81 without replacing the system Liquid Glass surface or the focus model.
+
+- **Root cause of the light break.** On macOS 26 and later a comfortable card
+  is `NSGlassEffectView`. With `style = .regular` in light the system drew a
+  bright frosted fill and a light halo extending past the card bounds. The
+  halo of each card crossed the 6 pt gap, so neighbouring halos covered the
+  window backdrop; only where the rounded corners curved away did the backdrop
+  show through, as grey wedges. Offscreen renders never see the system glass,
+  so they showed the intended fallback gap and veil while the live window
+  showed neither. Measured on the live key-window composite of three panes
+  (`davinci-app-test --design`, bundled own-window capture): before, light
+  focused 255, unfocused 247, gap 246, and corner notches 10–16 levels below
+  the gap; dark unfocused 29, focused 27, gap 40, control glyphs peaking at 83.
+  Switching the card to `style = .clear` in light removed the halo and brought
+  every corner notch to the gap within 0 levels.
+- **System glass in both appearances.** `GlassSurface.makePane` now uses
+  `.clear` in dark and light. The paper tint at `Glass.paneTintAlpha` carries
+  the card tone; there is no regular-glass frost or halo. `Surface.window` in
+  dark steps 12 % toward black through its own `Tone.darkGapBlend` (previously
+  the gap shared `Tone.darkSurfaceBlend` 15 %); in light `windowLightLift`
+  rises from 32 % to 66 %, landing the token gap at 243 against the white paper.
+- **Window base tint.** The gap on the live window is the behind-window
+  window-base material, not the `Surface.window` fill the offscreen render
+  paints; changing the token alone left the live gap at 40 dark / 246 light.
+  `Surface.windowBaseAlpha` (0.15) now composites the material over the
+  window's `Surface.window` background, so the gap takes the measured token
+  tone while keeping a little wallpaper tint. Measured live: dark gap 36
+  against 34 unfocused and 32 focused; light gap 244 against 252 unfocused and
+  255 focused; every corner matches the gap.
+- **Focus step.** `Focus.shadeDark` falls from 0.13 to 0.02 and
+  `Focus.inactiveDim` from 0.35 to 0.30. With the glass tint step the live dark
+  focused pane is 2 levels deeper than the unfocused pane (at most 2, never 3),
+  and the light focused pane is 3 levels brighter (the unfocused pane greyer),
+  both inside the requested mirrors. The offscreen fallback render lands at a
+  1-level dark step and a 3-level light step; `focusShadeProblems` and the
+  retargeted `focusToneProblems` cover both.
+- **Tint alpha.** `Surface.paneGlassTint` falls from 0.90 to 0.80 and the
+  standalone `WorkspaceChrome` fallback `paneGlassTintAlpha` from 0.5 to 0.45,
+  10 % more translucent. `Glass.paneTintAlpha` fell from 0.58 to 0.49 so the
+  live clear glass lands on the measured tones. Text stays above 7:1 over the
+  black and white fallback backdrops (13.4:1 and 7.3:1 dark, 8.6:1 and 11.7:1
+  light) and against the token base (12.2:1 dark, 11.3:1 light).
+- **Header controls.** At rest the pane header control glyph is
+  `secondaryLabelColor` (measured peak 155 on the live dark composite) instead
+  of `tertiaryLabelColor` (83 before). Hover and press stay `labelColor`, and a
+  disabled Close stays `quaternaryLabelColor`.
+- **Live-composite check.** `LiveGlassChecks` runs in `davinci-app-test
+  --design`. Because an unbundled command-line binary cannot hold a key
+  window, it launches the same test binary once as a tiny temporary app bundle
+  through LaunchServices, captures the process's own window with the
+  CoreGraphics window capture API (no Screen Recording permission), writes
+  `live-composite-dark.png` and `live-composite-light.png`, and fails when the
+  gap equals the unfocused paper, the focus step is 0, a corner pixel between
+  cards differs from the gap by more than 2 levels, or a measured tone leaves
+  its target. Where no window server or active GUI session exists it prints a
+  skip with the reason.
+- **Unchanged.** `Focus.shadeLight` stays 0, compact spacing and its divider,
+  header layout and control sizes, fonts, cursor, window corner radius,
+  title-bar buttons, Settings and the Glass/Paper choice stay as they were.
+
+**Reason.** The light break was a live system-glass compositing problem that
+offscreen renders could not see: regular glass's light halo covered the gap
+and left corner notches. Clear glass in both appearances with the paper tint,
+a gap token that actually reaches the live window base, and a smaller focus
+step give both appearances the same separation and focus model.
+
+**Revisit** if AppKit exposes a public clear-light variant without its halo
+change, if the window base material tone moves on a future macOS release, or
+if the owner wants the gap darker or lighter than 1–2 levels from the
+unfocused paper in dark and 7–9 in light.
